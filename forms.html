@@ -2440,6 +2440,7 @@ async function submitForm(formType) {
           ? `<span style="color:#e67e22;">⚠ Apps Script URL not configured yet — PDF downloaded locally</span>`
           : `<span style="color:#e74c3c;">⚠ Could not send — PDF downloaded locally as backup. Your form is still filled in, so please submit it again later.</span>`;
 
+    if (ST_JOB) document.querySelector('#screen-success .new-form-btn, .new-form-btn').textContent = '← Back to My jobs';
     document.getElementById('success-title').textContent = emailSent ? 'Form Submitted!' : queued ? 'Saved — Will Send Later' : 'Not Sent Yet';
     document.getElementById('success-msg').textContent = emailSent
       ? 'Your form has been saved and a PDF has been sent to the admin team.'
