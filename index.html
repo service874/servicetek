@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a2a4a">
+<title>ServiceTek</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  :root { --navy:#1a2a4a; --accent:#e8792b; --bg:#f4f6f9; --line:#dde2ea; --muted:#6b7686; --ok:#2e7d32; --bad:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:#1d2430; }
+  header { background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header .who { font-size:13px; opacity:.85; }
+  button { font:inherit; border:0; border-radius:8px; padding:10px 14px; cursor:pointer; background:var(--navy); color:#fff; }
+  button.light { background:#fff; color:var(--navy); border:1px solid var(--line); }
+  button.small { padding:6px 10px; font-size:13px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, textarea, select { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .login { max-width:380px; margin:48px auto; }
+  .login h2 { margin:0 0 4px; }
+  .msg { font-size:14px; margin-top:12px; min-height:1em; }
+  .msg.bad { color:var(--bad); } .msg.ok { color:var(--ok); }
+  .link { background:none; color:var(--navy); padding:0; text-decoration:underline; font-size:14px; }
+  nav.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  nav.tabs button { background:#fff; color:var(--navy); border:1px solid var(--line); }
+  nav.tabs button.on { background:var(--navy); color:#fff; }
+  .bar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .bar input { flex:1; min-width:180px; }
+  .count { font-size:13px; color:var(--muted); margin:0 0 8px; }
+  .list { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .row { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; }
+  .row:last-child { border-bottom:0; }
+  .row .main { flex:1; min-width:0; }
+  .row .name { font-weight:600; }
+  .row .sub { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row.click { cursor:pointer; } .row.click:hover { background:#f8f9fb; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px; background:#eef1f6; color:var(--navy); margin-right:4px; }
+  .tag.el { background:#fff1e6; color:#a14b0c; }
+  .empty { padding:24px; text-align:center; color:var(--muted); }
+  dialog { border:0; border-radius:12px; padding:0; width:min(520px, 94vw); }
+  dialog::backdrop { background:rgba(10,20,40,.45); }
+  dialog form { padding:20px; }
+  dialog h3 { margin:0 0 4px; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .checks { display:flex; gap:16px; } .checks label { display:flex; gap:6px; align-items:center; margin:4px 0; color:#1d2430; font-size:14px; }
+  .checks input { width:auto; }
+  .hidden { display:none !important; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#1d2430; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; z-index:50; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ServiceTek</h1>
+  <span class="who" id="who"></span>
+  <button class="light small hidden" id="passBtn">Password</button>
+  <button class="light small hidden" id="signOutBtn">Sign out</button>
+</header>
+
+<!-- ── LOGIN ── -->
+<main id="loginScreen" class="hidden">
+  <div class="card login">
+    <h2 id="loginTitle">Log in</h2>
+    <div class="count" id="loginHint">Altech Auto Doors and Altech Electrical staff</div>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="actions"><button type="submit">Log in</button></div>
+    </form>
+    <form id="newPassForm" class="hidden">
+      <label for="newPass">New password (at least 8 characters)</label>
+      <input id="newPass" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="actions"><button type="submit">Save password</button></div>
+    </form>
+    <button class="link" id="forgotBtn" type="button">Forgot password?</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</main>
+
+<!-- ── APP ── -->
+<main id="appScreen" class="hidden">
+  <nav class="tabs">
+    <button data-tab="customers" class="on">Customers</button>
+    <button data-tab="sites">Sites</button>
+    <button data-tab="staff" class="admin-only">Staff</button>
+  </nav>
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search">
+    <button id="addBtn" class="admin-only">Add</button>
+    <button id="importBtn" class="light admin-only">Import Xero contacts</button>
+    <input id="importFile" type="file" accept=".csv" class="hidden">
+  </div>
+  <p class="count" id="count"></p>
+  <div class="list" id="list"><div class="empty">Loading…</div></div>
+</main>
+
+<!-- ── EDIT DIALOGS ── -->
+<dialog id="customerDlg"><form method="dialog" id="customerForm">
+  <h3 id="customerDlgTitle">Customer</h3>
+  <label>Name (same as in Xero)</label><input name="name" required>
+  <label>Contact person</label><input name="contact_person">
+  <label>Email</label><input name="email" type="email">
+  <label>Phone</label><input name="phone">
+  <label>Mobile</label><input name="mobile">
+  <label>Billing address</label><textarea name="billing_address" rows="2"></textarea>
+  <label>Business</label>
+  <div class="checks"><label><input type="checkbox" name="b_doors"> Auto Doors</label><label><input type="checkbox" name="b_electrical"> Electrical</label></div>
+  <label>Notes</label><textarea name="notes" rows="2"></textarea>
+  <div class="actions"><button type="button" class="light" data-close>Cancel</button><button type="submit" class="admin-only">Save</button></div>
+</form></dialog>
+
+<dialog id="siteDlg"><form method="dialog" id="siteForm">
+  <h3 id="siteDlgTitle">Site</h3>
+  <label>Site name</label><input name="name" required>
+  <label>Address</label><input name="address">
+  <label>Customer</label><select name="customer_id"></select>
+  <label>Site contact</label><input name="site_contact">
+  <label>Site phone</label><input name="site_phone">
+  <label>Business</label>
+  <div class="checks"><label><input type="checkbox" name="b_doors"> Auto Doors</label><label><input type="checkbox" name="b_electrical"> Electrical</label></div>
+  <label>Access notes (keys, codes, parking, hours)</label><textarea name="access_notes" rows="2"></textarea>
+  <div id="siteFolders" class="count"></div>
+  <div class="actions"><button type="button" class="light" data-close>Cancel</button><button type="submit" class="admin-only">Save</button></div>
+</form></dialog>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// SERVICETEK — PHASE 0
+// Log in, then browse customers, sites and staff.
+// Admins can add and edit, and import the Xero contacts export.
+// ════════════════════════════════════════════════════════════
+const cfg = window.SERVICETEK_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+// Read the link type before Supabase tidies the address bar (invite or password reset links)
+const linkType = new URLSearchParams(location.hash.slice(1)).get("type");
+let needPassword = linkType === "invite" || linkType === "recovery";
+
+if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes("YOUR-PROJECT")) {
+  document.body.innerHTML = '<main><div class="card login"><h2>Almost there</h2><p>Open <b>config.js</b> and paste in the Supabase Project URL and anon key. See SETUP.md, step 4.</p></div></main>';
+  throw new Error("config.js not filled in");
+}
+const db = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+let me = null;               // this person's staff row
+let tab = "customers";
+let cache = { customers: [], sites: [], staff: [] };
+
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function show(screen) {
+  $("loginScreen").classList.toggle("hidden", screen !== "login");
+  $("appScreen").classList.toggle("hidden", screen !== "app");
+  $("signOutBtn").classList.toggle("hidden", screen !== "app");
+  $("passBtn").classList.toggle("hidden", screen !== "app");
+}
+
+// ── LOGIN ───────────────────────────────────────────────────
+function askForNewPassword(title) {
+  show("login");
+  $("loginTitle").textContent = title;
+  $("loginHint").textContent = "Choose the password you'll use to log in.";
+  $("loginForm").classList.add("hidden");
+  $("forgotBtn").classList.add("hidden");
+  $("newPassForm").classList.remove("hidden");
+}
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  $("loginMsg").className = "msg"; $("loginMsg").textContent = "Logging in…";
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) { $("loginMsg").className = "msg bad"; $("loginMsg").textContent = "That email and password didn't match."; }
+};
+
+$("forgotBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) { $("loginMsg").className = "msg bad"; $("loginMsg").textContent = "Type your email first."; return; }
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("loginMsg").className = error ? "msg bad" : "msg ok";
+  $("loginMsg").textContent = error ? "Couldn't send a reset email. Ask Luke, Alan or Debra to reset your password." : "If that email has an account, a reset link is on its way.";
+};
+
+$("newPassForm").onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.updateUser({ password: $("newPass").value });
+  if (error) { $("loginMsg").className = "msg bad"; $("loginMsg").textContent = error.message; return; }
+  toast("Password saved");
+  needPassword = false;
+  $("newPassForm").classList.add("hidden");
+  $("loginForm").classList.remove("hidden");
+  $("forgotBtn").classList.remove("hidden");
+  startApp();
+};
+
+$("passBtn").onclick = () => askForNewPassword("Change your password");
+$("signOutBtn").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") { needPassword = true; setTimeout(() => askForNewPassword("Reset your password"), 0); }
+  if (event === "SIGNED_IN" && !me && !needPassword) setTimeout(startApp, 0); // run outside the callback, as Supabase advises
+});
+
+// ── APP ─────────────────────────────────────────────────────
+async function startApp() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { show("login"); return; }
+  if (needPassword) {
+    askForNewPassword(linkType === "invite" ? "Welcome to ServiceTek" : "Reset your password");
+    return;
+  }
+  const { data, error } = await db.from("staff").select("*").eq("id", session.user.id).maybeSingle();
+  if (error || !data || !data.active) {
+    show("login");
+    $("loginMsg").className = "msg bad";
+    $("loginMsg").textContent = "Your login works, but you're not set up as staff yet. Ask an admin.";
+    await db.auth.signOut();
+    return;
+  }
+  me = data;
+  $("who").textContent = (me.full_name || me.email) + (me.role === "admin" ? " · admin" : "");
+  document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", me.role !== "admin"));
+  show("app");
+  await loadAll();
+}
+
+async function fetchAll(table, order) {
+  // Supabase returns 1,000 rows at a time, so page through
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from(table).select("*").order(order).range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+
+async function loadAll() {
+  try {
+    const [customers, sites, staff] = await Promise.all([
+      fetchAll("customers", "name"), fetchAll("sites", "name"), fetchAll("staff", "email"),
+    ]);
+    cache = { customers, sites, staff };
+    render();
+  } catch (err) {
+    $("list").innerHTML = '<div class="empty">Could not load: ' + esc(err.message) + "</div>";
+  }
+}
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("search").value = "";
+  $("addBtn").classList.toggle("hidden", me.role !== "admin" || tab === "staff");
+  $("importBtn").classList.toggle("hidden", me.role !== "admin" || tab !== "customers");
+  render();
+});
+$("search").oninput = () => render();
+
+const tags = list => (list || []).map(b => b === "electrical" ? '<span class="tag el">Electrical</span>' : '<span class="tag">Auto Doors</span>').join("");
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const hit = (...vals) => !q || vals.some(v => String(v || "").toLowerCase().includes(q));
+  let rows = [], html = "";
+  if (tab === "customers") {
+    rows = cache.customers.filter(c => hit(c.name, c.email, c.phone, c.mobile, c.contact_person, c.billing_address));
+    html = rows.map(c => `<div class="row click" data-id="${c.id}"><div class="main"><div class="name">${esc(c.name)} ${tags(c.businesses)}</div><div class="sub">${esc([c.contact_person, c.phone || c.mobile, c.email].filter(Boolean).join(" · ") || "No contact details yet")}</div></div></div>`).join("");
+  } else if (tab === "sites") {
+    const custName = Object.fromEntries(cache.customers.map(c => [c.id, c.name]));
+    rows = cache.sites.filter(s => hit(s.name, s.address, custName[s.customer_id]));
+    html = rows.map(s => `<div class="row click" data-id="${s.id}"><div class="main"><div class="name">${esc(s.name)} ${tags(s.businesses)}</div><div class="sub">${esc([s.address, custName[s.customer_id]].filter(Boolean).join(" · ") || "No address or customer yet")}</div></div></div>`).join("");
+  } else {
+    rows = cache.staff.filter(s => hit(s.full_name, s.email, s.role));
+    html = rows.map(s => `<div class="row"><div class="main"><div class="name">${esc(s.full_name || s.email)}</div><div class="sub">${esc(s.email)}${s.active ? "" : " · inactive"}</div></div>
+      <select data-staff="${s.id}" style="width:auto"${s.id === me.id ? " disabled" : ""}><option value="tech"${s.role === "tech" ? " selected" : ""}>Tech</option><option value="admin"${s.role === "admin" ? " selected" : ""}>Admin</option></select></div>`).join("");
+  }
+  $("count").textContent = rows.length + " " + tab;
+  $("list").innerHTML = html || '<div class="empty">Nothing here yet.</div>';
+  $("list").querySelectorAll(".row.click").forEach(r => r.onclick = () => tab === "customers" ? editCustomer(r.dataset.id) : editSite(r.dataset.id));
+  $("list").querySelectorAll("select[data-staff]").forEach(sel => sel.onchange = async () => {
+    const { error } = await db.from("staff").update({ role: sel.value }).eq("id", sel.dataset.staff);
+    toast(error ? "Could not change role: " + error.message : "Role updated");
+    if (!error) cache.staff.find(s => s.id === sel.dataset.staff).role = sel.value;
+  });
+}
+
+// ── EDITING ─────────────────────────────────────────────────
+function fillForm(form, rec) {
+  [...form.elements].forEach(el => {
+    if (!el.name) return;
+    if (el.name.startsWith("b_")) el.checked = (rec.businesses || []).includes(el.name.slice(2));
+    else el.value = rec[el.name] ?? "";
+    el.disabled = me.role !== "admin";
+  });
+  form.querySelectorAll("[data-close]").forEach(b => { b.disabled = false; b.onclick = () => form.closest("dialog").close(); });
+}
+function readForm(form) {
+  const out = { businesses: [] };
+  [...form.elements].forEach(el => {
+    if (!el.name) return;
+    if (el.name.startsWith("b_")) { if (el.checked) out.businesses.push(el.name.slice(2)); }
+    else out[el.name] = el.value.trim() || null;
+  });
+  return out;
+}
+async function save(table, id, rec, dlg) {
+  const res = id ? await db.from(table).update(rec).eq("id", id) : await db.from(table).insert(rec);
+  if (res.error) { toast("Not saved: " + res.error.message); return; }
+  dlg.close(); toast("Saved"); loadAll();
+}
+
+function editCustomer(id) {
+  const rec = cache.customers.find(c => c.id === id) || { businesses: ["doors"] };
+  $("customerDlgTitle").textContent = id ? rec.name : "New customer";
+  fillForm($("customerForm"), rec);
+  $("customerForm").onsubmit = e => { e.preventDefault(); save("customers", id, readForm($("customerForm")), $("customerDlg")); };
+  $("customerDlg").showModal();
+}
+
+function editSite(id) {
+  const rec = cache.sites.find(s => s.id === id) || { businesses: ["doors"] };
+  $("siteDlgTitle").textContent = id ? rec.name : "New site";
+  const sel = $("siteForm").elements.customer_id;
+  sel.innerHTML = '<option value="">— Not linked yet —</option>' + cache.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  fillForm($("siteForm"), rec);
+  const folders = Object.entries(rec.drive_folders || {});
+  $("siteFolders").innerHTML = folders.length ? "Drive folders: " + folders.map(([k, v]) => `<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(v)}">${esc(k)}</a>`).join(" · ") : "";
+  $("siteForm").onsubmit = e => { e.preventDefault(); save("sites", id, readForm($("siteForm")), $("siteDlg")); };
+  $("siteDlg").showModal();
+}
+
+$("addBtn").onclick = () => tab === "customers" ? editCustomer(null) : editSite(null);
+
+// ── XERO CONTACTS IMPORT ────────────────────────────────────
+// In Xero: Contacts > All contacts > Export (CSV). Then choose that file here.
+// Matches on contact name, so running it again updates rather than duplicates.
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') inQ = false;
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some(v => v !== "")) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some(v => v !== "")) rows.push(row);
+  return rows;
+}
+
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async () => {
+  const file = $("importFile").files[0];
+  $("importFile").value = "";
+  if (!file) return;
+  const rows = parseCSV(await file.text());
+  const head = rows.shift().map(h => h.replace(/^\*/, "").trim().toLowerCase());
+  const col = name => head.indexOf(name.toLowerCase());
+  if (col("ContactName") < 0) { toast("That doesn't look like a Xero contacts export."); return; }
+  const get = (r, name) => { const i = col(name); return i < 0 ? "" : (r[i] || "").trim(); };
+  const addr = (r, p) => [get(r, p + "AddressLine1"), get(r, p + "AddressLine2"), get(r, p + "AddressLine3"), get(r, p + "AddressLine4"),
+                          [get(r, p + "City"), get(r, p + "Region"), get(r, p + "PostalCode")].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const existing = Object.fromEntries(cache.customers.map(c => [c.name.toLowerCase(), c]));
+  const seen = new Set();
+  const records = rows.map(r => {
+    const name = get(r, "ContactName");
+    if (!name || seen.has(name.toLowerCase())) return null;
+    seen.add(name.toLowerCase());
+    const old = existing[name.toLowerCase()] || {};
+    const person = [get(r, "FirstName"), get(r, "LastName")].filter(Boolean).join(" ");
+    return {
+      name,
+      email: get(r, "EmailAddress") || old.email || null,
+      phone: get(r, "PhoneNumber") || old.phone || null,
+      mobile: get(r, "MobileNumber") || old.mobile || null,
+      contact_person: person || old.contact_person || null,
+      billing_address: addr(r, "PO") || addr(r, "SA") || old.billing_address || null,
+      account_number: get(r, "AccountNumber") || old.account_number || null,
+      businesses: old.businesses && old.businesses.length ? old.businesses : ["doors"],
+    };
+  }).filter(Boolean);
+  if (!confirm(`Import ${records.length} contacts from Xero? Existing customers with the same name are updated, nothing is deleted.`)) return;
+  $("importBtn").disabled = true; $("importBtn").textContent = "Importing…";
+  let failed = null;
+  for (let i = 0; i < records.length && !failed; i += 500) {
+    const { error } = await db.from("customers").upsert(records.slice(i, i + 500), { onConflict: "name" });
+    if (error) failed = error;
+  }
+  $("importBtn").disabled = false; $("importBtn").textContent = "Import Xero contacts";
+  toast(failed ? "Import stopped: " + failed.message : records.length + " contacts imported");
+  loadAll();
+};
+
+startApp();
+</script>
+</body>
+</html>
