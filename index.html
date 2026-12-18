@@ -149,7 +149,9 @@ if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes("YOUR-PROJECT")) {
   document.body.innerHTML = '<main><div class="card login"><h2>Almost there</h2><p>Open <b>config.js</b> and paste in the Supabase Project URL and anon key. See SETUP.md, step 4.</p></div></main>';
   throw new Error("config.js not filled in");
 }
-const db = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+// Accept the URL with or without "/rest/v1/" on the end
+const projectUrl = String(cfg.SUPABASE_URL).trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
+const db = supabase.createClient(projectUrl, String(cfg.SUPABASE_ANON_KEY).trim());
 
 let me = null;               // this person's staff row
 let tab = "customers";
@@ -183,7 +185,12 @@ $("loginForm").onsubmit = async e => {
   e.preventDefault();
   $("loginMsg").className = "msg"; $("loginMsg").textContent = "Logging in…";
   const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-  if (error) { $("loginMsg").className = "msg bad"; $("loginMsg").textContent = "That email and password didn't match."; }
+  if (error) {
+    $("loginMsg").className = "msg bad";
+    $("loginMsg").textContent = /invalid login credentials/i.test(error.message)
+      ? "That email and password didn't match."
+      : "Couldn't log in: " + error.message + (error.status ? " (" + error.status + ")" : "");
+  }
 };
 
 $("forgotBtn").onclick = async () => {
