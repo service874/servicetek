@@ -11,16 +11,19 @@
   :root { --navy:#1a2a4a; --accent:#e8792b; --bg:#f4f6f9; --line:#dde2ea; --muted:#6b7686; --ok:#2e7d32; --bad:#c62828; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:#1d2430; }
-  header { background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5; }
+  header { background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
   header h1 { font-size:18px; margin:0; flex:1; }
   header .who { font-size:13px; opacity:.85; }
   button { font:inherit; border:0; border-radius:8px; padding:10px 14px; cursor:pointer; background:var(--navy); color:#fff; }
   button.light { background:#fff; color:var(--navy); border:1px solid var(--line); }
   button.small { padding:6px 10px; font-size:13px; }
+  button.go { background:var(--ok); }
   button:disabled { opacity:.5; cursor:default; }
+  a.btn { display:inline-block; text-decoration:none; border-radius:8px; padding:8px 12px; font-size:14px; background:#fff; color:var(--navy); border:1px solid var(--line); }
+  a.btn.main { background:var(--navy); color:#fff; border-color:var(--navy); }
   input, textarea, select { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
   label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
-  main { max-width:960px; margin:0 auto; padding:16px; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
   .login { max-width:380px; margin:48px auto; }
   .login h2 { margin:0 0 4px; }
@@ -30,8 +33,10 @@
   nav.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
   nav.tabs button { background:#fff; color:var(--navy); border:1px solid var(--line); }
   nav.tabs button.on { background:var(--navy); color:#fff; }
-  .bar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-  .bar input { flex:1; min-width:180px; }
+  .bar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+  .bar input[type=search] { flex:1; min-width:180px; }
+  .bar select { width:auto; }
+  .bar .title { font-weight:600; flex:1; min-width:160px; }
   .count { font-size:13px; color:var(--muted); margin:0 0 8px; }
   .list { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
   .row { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; }
@@ -40,18 +45,60 @@
   .row .name { font-weight:600; }
   .row .sub { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .row.click { cursor:pointer; } .row.click:hover { background:#f8f9fb; }
-  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px; background:#eef1f6; color:var(--navy); margin-right:4px; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px; background:#eef1f6; color:var(--navy); margin-right:4px; font-weight:500; }
   .tag.el { background:#fff1e6; color:#a14b0c; }
+  .tag.warn { background:#fdecea; color:var(--bad); }
+  .pill { font-size:12px; padding:3px 10px; border-radius:12px; white-space:nowrap; background:#eef1f6; color:var(--navy); }
+  .pill.new { background:#fff4d6; color:#8a6100; }
+  .pill.scheduled { background:#e3edff; color:#1f4fa8; }
+  .pill.in_progress { background:#e6f4ea; color:var(--ok); }
+  .pill.done { background:#ececec; color:#444; }
+  .pill.invoiced { background:#efe6ff; color:#5b2fa8; }
+  .pill.paid { background:#d9ead3; color:#2e5d26; }
+  .pill.cancelled { background:#f5f5f5; color:#999; text-decoration:line-through; }
   .empty { padding:24px; text-align:center; color:var(--muted); }
-  dialog { border:0; border-radius:12px; padding:0; width:min(520px, 94vw); }
+  dialog { border:0; border-radius:12px; padding:0; width:min(560px, 96vw); max-height:92vh; }
   dialog::backdrop { background:rgba(10,20,40,.45); }
   dialog form { padding:20px; }
   dialog h3 { margin:0 0 4px; }
-  .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
-  .checks { display:flex; gap:16px; } .checks label { display:flex; gap:6px; align-items:center; margin:4px 0; color:#1d2430; font-size:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 12px; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+  .checks { display:flex; gap:6px 16px; flex-wrap:wrap; } .checks label { display:flex; gap:6px; align-items:center; margin:4px 0; color:#1d2430; font-size:14px; }
   .checks input { width:auto; }
+  .info { font-size:13px; color:var(--muted); margin-top:12px; line-height:1.6; }
+  .info a { color:var(--navy); }
   .hidden { display:none !important; }
-  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#1d2430; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; z-index:50; }
+  #toasts { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); display:flex; flex-direction:column; gap:6px; align-items:center; z-index:50; }
+  .toast { background:#1d2430; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; }
+  h2.day { font-size:15px; margin:18px 0 8px; color:var(--navy); }
+  .job { background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+  .job.electrical { border-left-color:var(--accent); }
+  .job.isdone { opacity:.65; }
+  .job .top { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .job .time { font-weight:700; }
+  .job .site { font-size:17px; font-weight:700; margin:4px 0 2px; }
+  .job .addr, .job .desc { font-size:14px; color:#3b4554; }
+  .job .desc { margin-top:6px; white-space:pre-wrap; }
+  .job .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .job .stamp { font-size:13px; color:var(--ok); margin-top:8px; }
+  .sched { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .sched table { border-collapse:collapse; width:100%; min-width:900px; table-layout:fixed; }
+  .sched th, .sched td { border-bottom:1px solid var(--line); border-right:1px solid var(--line); vertical-align:top; padding:6px; font-size:13px; }
+  .sched th { background:#f8f9fb; font-weight:600; text-align:left; }
+  .sched th.today { background:#e3edff; }
+  .sched td.who { font-weight:600; width:130px; background:#fbfcfd; }
+  .sched col.whocol { width:130px; }
+  .sched td.cell { height:64px; cursor:default; }
+  .sched td.cell.add { cursor:copy; }
+  .sched td.cell.add:hover { background:#f6f9ff; }
+  .chip { display:block; border-left:3px solid var(--navy); background:#eef1f6; border-radius:6px; padding:4px 6px; margin-bottom:4px; cursor:pointer; overflow:hidden; }
+  .chip.electrical { border-left-color:var(--accent); background:#fff4ec; }
+  .chip.done, .chip.invoiced, .chip.paid { opacity:.55; }
+  .chip.cancelled { opacity:.4; text-decoration:line-through; }
+  .chip b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chip span { color:var(--muted); font-size:12px; }
+  @media (max-width:600px) { .grid3 { grid-template-columns:1fr 1fr; } header .who { display:none; } }
 </style>
 </head>
 <body>
@@ -59,6 +106,7 @@
 <header>
   <h1>ServiceTek</h1>
   <span class="who" id="who"></span>
+  <button class="light small hidden" id="refreshBtn" title="Refresh">↻</button>
   <button class="light small hidden" id="passBtn">Password</button>
   <button class="light small hidden" id="signOutBtn">Sign out</button>
 </header>
@@ -87,22 +135,53 @@
 
 <!-- ── APP ── -->
 <main id="appScreen" class="hidden">
-  <nav class="tabs">
-    <button data-tab="customers" class="on">Customers</button>
+  <nav class="tabs" id="tabs">
+    <button data-tab="myjobs">My jobs</button>
+    <button data-tab="schedule" class="admin-only">Schedule</button>
+    <button data-tab="jobs">Jobs</button>
+    <button data-tab="customers">Customers</button>
     <button data-tab="sites">Sites</button>
     <button data-tab="staff" class="admin-only">Staff</button>
   </nav>
-  <div class="bar">
-    <input id="search" type="search" placeholder="Search">
-    <button id="addBtn" class="admin-only">Add</button>
-    <button id="importBtn" class="light admin-only">Import Xero contacts</button>
-    <input id="importFile" type="file" accept=".csv" class="hidden">
-  </div>
-  <p class="count" id="count"></p>
-  <div class="list" id="list"><div class="empty">Loading…</div></div>
+  <div id="view"></div>
 </main>
 
 <!-- ── EDIT DIALOGS ── -->
+<dialog id="jobDlg"><form method="dialog" id="jobForm">
+  <h3 id="jobDlgTitle">Job</h3>
+  <div class="grid2">
+    <div><label>Business</label><select name="business"><option value="doors">Auto Doors</option><option value="electrical">Electrical</option></select></div>
+    <div><label>Job type</label><select name="job_type">
+      <option>Service</option><option>P1 Callout</option><option>P2 Callout</option><option>P3 Callout</option><option>Quoted Job</option><option>Install</option><option>Other</option>
+    </select></div>
+  </div>
+  <label>Site (pick one, or type a new name)</label><input name="site_text" list="siteNames" autocomplete="off" required>
+  <label>Customer (pick one, or type a new name)</label><input name="customer_text" list="customerNames" autocomplete="off">
+  <label>What's the job?</label><textarea name="description" rows="3"></textarea>
+  <div class="grid3">
+    <div><label>Date</label><input name="scheduled_date" type="date"></div>
+    <div><label>Start time</label><input name="start_time" type="time" step="900"></div>
+    <div><label>Allow</label><select name="duration_mins">
+      <option value="30">30 min</option><option value="60">1 hr</option><option value="90">1.5 hr</option><option value="120">2 hr</option>
+      <option value="180">3 hr</option><option value="240">4 hr</option><option value="360">6 hr</option><option value="480">Full day</option>
+    </select></div>
+  </div>
+  <label>Techs</label><div class="checks" id="jobTechs"></div>
+  <div class="grid2">
+    <div><label>Order #</label><input name="order_no"></div>
+    <div><label>Status</label><select name="status">
+      <option value="new">New</option><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option>
+      <option value="done">Done</option><option value="invoiced">Invoiced</option><option value="paid">Paid</option><option value="cancelled">Cancelled</option>
+    </select></div>
+  </div>
+  <div class="checks"><label><input type="checkbox" name="follow_up"> Needs a follow-up or quote</label></div>
+  <label>Office notes (techs can see these)</label><textarea name="office_notes" rows="2"></textarea>
+  <div class="info" id="jobInfo"></div>
+  <div class="actions"><button type="button" class="light" data-close>Close</button><button type="submit" class="admin-only">Save</button></div>
+</form></dialog>
+<datalist id="siteNames"></datalist>
+<datalist id="customerNames"></datalist>
+
 <dialog id="customerDlg"><form method="dialog" id="customerForm">
   <h3 id="customerDlgTitle">Customer</h3>
   <label>Name (same as in Xero)</label><input name="name" required>
@@ -114,7 +193,7 @@
   <label>Business</label>
   <div class="checks"><label><input type="checkbox" name="b_doors"> Auto Doors</label><label><input type="checkbox" name="b_electrical"> Electrical</label></div>
   <label>Notes</label><textarea name="notes" rows="2"></textarea>
-  <div class="actions"><button type="button" class="light" data-close>Cancel</button><button type="submit" class="admin-only">Save</button></div>
+  <div class="actions"><button type="button" class="light" data-close>Close</button><button type="submit" class="admin-only">Save</button></div>
 </form></dialog>
 
 <dialog id="siteDlg"><form method="dialog" id="siteForm">
@@ -127,15 +206,15 @@
   <label>Business</label>
   <div class="checks"><label><input type="checkbox" name="b_doors"> Auto Doors</label><label><input type="checkbox" name="b_electrical"> Electrical</label></div>
   <label>Access notes (keys, codes, parking, hours)</label><textarea name="access_notes" rows="2"></textarea>
-  <div id="siteFolders" class="count"></div>
-  <div class="actions"><button type="button" class="light" data-close>Cancel</button><button type="submit" class="admin-only">Save</button></div>
+  <div id="siteFolders" class="info"></div>
+  <div class="actions"><button type="button" class="light" data-close>Close</button><button type="submit" class="admin-only">Save</button></div>
 </form></dialog>
 
 <script>
 // ════════════════════════════════════════════════════════════
-// SERVICETEK — PHASE 0
-// Log in, then browse customers, sites and staff.
-// Admins can add and edit, and import the Xero contacts export.
+// SERVICETEK — PHASE 1
+// Jobs, the week schedule, and each tech's jobs for the day.
+// Customers, sites and staff from Phase 0 are unchanged.
 // ════════════════════════════════════════════════════════════
 const cfg = window.SERVICETEK_CONFIG || {};
 const $ = id => document.getElementById(id);
@@ -154,21 +233,50 @@ const projectUrl = String(cfg.SUPABASE_URL).trim().replace(/\/rest\/v1\/?$/, "")
 const db = supabase.createClient(projectUrl, String(cfg.SUPABASE_ANON_KEY).trim());
 
 let me = null;               // this person's staff row
-let tab = "customers";
-let cache = { customers: [], sites: [], staff: [] };
+let tab = null;
+let cache = { customers: [], sites: [], staff: [], jobs: [] };
+let byId = { customers: {}, sites: {}, staff: {} };
+let weekStart = mondayOf(new Date());
+let filters = { jobsStatus: "open", business: "", search: "" };
 
+// ── SMALL HELPERS ───────────────────────────────────────────
 function toast(text) {
+  let box = $("toasts");
+  if (!box) { box = document.createElement("div"); box.id = "toasts"; document.body.appendChild(box); }
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = text;
-  document.body.appendChild(t);
+  box.appendChild(t);
   setTimeout(() => t.remove(), 3000);
 }
+const pad = n => String(n).padStart(2, "0");
+function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseYmd(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() + 6) % 7)); }
+const today = () => ymd(new Date());
+function nice(dateStr, withYear) {
+  if (!dateStr) return "No date";
+  return parseYmd(dateStr).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
+}
+function niceTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  return (h % 12 || 12) + (m ? ":" + pad(m) : "") + (h < 12 ? "am" : "pm");
+}
+function stampTime(ts) { return ts ? new Date(ts).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }) : ""; }
+const STATUS = { new: "New", scheduled: "Scheduled", in_progress: "In progress", done: "Done", invoiced: "Invoiced", paid: "Paid", cancelled: "Cancelled" };
+const OPEN = ["new", "scheduled", "in_progress"];
+const pill = s => `<span class="pill ${s}">${STATUS[s] || s}</span>`;
+const bizTag = b => b === "electrical" ? '<span class="tag el">Electrical</span>' : '<span class="tag">Auto Doors</span>';
+const tags = list => (list || []).map(bizTag).join("");
+const staffName = id => { const s = byId.staff[id]; return s ? (s.full_name || s.email) : "Unknown"; };
+const firstName = id => staffName(id).split(" ")[0];
+const isAdmin = () => me && me.role === "admin";
 
 function show(screen) {
   $("loginScreen").classList.toggle("hidden", screen !== "login");
   $("appScreen").classList.toggle("hidden", screen !== "app");
-  $("signOutBtn").classList.toggle("hidden", screen !== "app");
-  $("passBtn").classList.toggle("hidden", screen !== "app");
+  ["signOutBtn", "passBtn", "refreshBtn"].forEach(id => $(id).classList.toggle("hidden", screen !== "app"));
 }
 
 // ── LOGIN ───────────────────────────────────────────────────
@@ -215,13 +323,14 @@ $("newPassForm").onsubmit = async e => {
 
 $("passBtn").onclick = () => askForNewPassword("Change your password");
 $("signOutBtn").onclick = async () => { await db.auth.signOut(); location.reload(); };
+$("refreshBtn").onclick = () => loadAll();
 
 db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") { needPassword = true; setTimeout(() => askForNewPassword("Reset your password"), 0); }
   if (event === "SIGNED_IN" && !me && !needPassword) setTimeout(startApp, 0); // run outside the callback, as Supabase advises
 });
 
-// ── APP ─────────────────────────────────────────────────────
+// ── START ───────────────────────────────────────────────────
 async function startApp() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) { show("login"); return; }
@@ -238,9 +347,11 @@ async function startApp() {
     return;
   }
   me = data;
-  $("who").textContent = (me.full_name || me.email) + (me.role === "admin" ? " · admin" : "");
-  document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", me.role !== "admin"));
+  $("who").textContent = (me.full_name || me.email) + (isAdmin() ? " · admin" : "");
+  document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin()));
   show("app");
+  const wanted = new URLSearchParams(location.search).get("tab");
+  tab = wanted && $("tabs").querySelector(`[data-tab="${wanted}"]:not(.hidden)`) ? wanted : (isAdmin() ? "schedule" : "myjobs");
   await loadAll();
 }
 
@@ -257,61 +368,357 @@ async function fetchAll(table, order) {
 
 async function loadAll() {
   try {
-    const [customers, sites, staff] = await Promise.all([
-      fetchAll("customers", "name"), fetchAll("sites", "name"), fetchAll("staff", "email"),
+    const [customers, sites, staff, jobs] = await Promise.all([
+      fetchAll("customers", "name"), fetchAll("sites", "name"), fetchAll("staff", "email"), fetchAll("jobs", "job_number"),
     ]);
-    cache = { customers, sites, staff };
-    render();
+    cache = { customers, sites, staff, jobs };
+    byId = {
+      customers: Object.fromEntries(customers.map(x => [x.id, x])),
+      sites: Object.fromEntries(sites.map(x => [x.id, x])),
+      staff: Object.fromEntries(staff.map(x => [x.id, x])),
+    };
+    $("siteNames").innerHTML = sites.map(s => `<option value="${esc(s.name)}">`).join("");
+    $("customerNames").innerHTML = customers.map(c => `<option value="${esc(c.name)}">`).join("");
+    openTab(tab, true);
   } catch (err) {
-    $("list").innerHTML = '<div class="empty">Could not load: ' + esc(err.message) + "</div>";
+    $("view").innerHTML = '<div class="empty">Could not load: ' + esc(err.message) + "</div>";
   }
 }
 
-document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
-  $("search").value = "";
-  $("addBtn").classList.toggle("hidden", me.role !== "admin" || tab === "staff");
-  $("importBtn").classList.toggle("hidden", me.role !== "admin" || tab !== "customers");
-  render();
+// Keep the screen current when someone comes back to the app
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && me && !document.querySelector("dialog[open]")) loadAll();
 });
-$("search").oninput = () => render();
 
-const tags = list => (list || []).map(b => b === "electrical" ? '<span class="tag el">Electrical</span>' : '<span class="tag">Auto Doors</span>').join("");
+// ── TABS ────────────────────────────────────────────────────
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
 
-function render() {
-  const q = $("search").value.trim().toLowerCase();
-  const hit = (...vals) => !q || vals.some(v => String(v || "").toLowerCase().includes(q));
-  let rows = [], html = "";
-  if (tab === "customers") {
-    rows = cache.customers.filter(c => hit(c.name, c.email, c.phone, c.mobile, c.contact_person, c.billing_address));
-    html = rows.map(c => `<div class="row click" data-id="${c.id}"><div class="main"><div class="name">${esc(c.name)} ${tags(c.businesses)}</div><div class="sub">${esc([c.contact_person, c.phone || c.mobile, c.email].filter(Boolean).join(" · ") || "No contact details yet")}</div></div></div>`).join("");
-  } else if (tab === "sites") {
-    const custName = Object.fromEntries(cache.customers.map(c => [c.id, c.name]));
-    rows = cache.sites.filter(s => hit(s.name, s.address, custName[s.customer_id]));
-    html = rows.map(s => `<div class="row click" data-id="${s.id}"><div class="main"><div class="name">${esc(s.name)} ${tags(s.businesses)}</div><div class="sub">${esc([s.address, custName[s.customer_id]].filter(Boolean).join(" · ") || "No address or customer yet")}</div></div></div>`).join("");
-  } else {
-    rows = cache.staff.filter(s => hit(s.full_name, s.email, s.role));
-    html = rows.map(s => `<div class="row"><div class="main"><div class="name">${esc(s.full_name || s.email)}</div><div class="sub">${esc(s.email)}${s.active ? "" : " · inactive"}</div></div>
-      <select data-staff="${s.id}" style="width:auto"${s.id === me.id ? " disabled" : ""}><option value="tech"${s.role === "tech" ? " selected" : ""}>Tech</option><option value="admin"${s.role === "admin" ? " selected" : ""}>Admin</option></select></div>`).join("");
-  }
-  $("count").textContent = rows.length + " " + tab;
-  $("list").innerHTML = html || '<div class="empty">Nothing here yet.</div>';
-  $("list").querySelectorAll(".row.click").forEach(r => r.onclick = () => tab === "customers" ? editCustomer(r.dataset.id) : editSite(r.dataset.id));
-  $("list").querySelectorAll("select[data-staff]").forEach(sel => sel.onchange = async () => {
-    const { error } = await db.from("staff").update({ role: sel.value }).eq("id", sel.dataset.staff);
-    toast(error ? "Could not change role: " + error.message : "Role updated");
-    if (!error) cache.staff.find(s => s.id === sel.dataset.staff).role = sel.value;
+function openTab(name, keepFilters) {
+  tab = name;
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  if (!keepFilters) filters.search = "";
+  ({ myjobs: viewMyJobs, schedule: viewSchedule, jobs: viewJobs, customers: viewCustomers, sites: viewSites, staff: viewStaff })[name]();
+}
+
+function searchBar(extra, placeholder) {
+  return `<div class="bar"><input id="search" type="search" placeholder="${placeholder || "Search"}" value="${esc(filters.search)}">${extra || ""}</div>
+          <p class="count" id="count"></p><div class="list" id="list"></div>`;
+}
+function wireSearch(renderList) {
+  $("search").oninput = () => { filters.search = $("search").value; renderList(); };
+  renderList();
+}
+const hit = (...vals) => { const q = filters.search.trim().toLowerCase(); return !q || vals.some(v => String(v || "").toLowerCase().includes(q)); };
+
+// ── MY JOBS (every tech, admins too) ────────────────────────
+function viewMyJobs() {
+  const t = today(), until = ymd(addDays(new Date(), 7));
+  const mine = cache.jobs.filter(j => j.assigned_to.includes(me.id) && j.status !== "cancelled");
+  // Open jobs from earlier days (and started jobs with no date) stay at the top until they're done
+  const earlier = mine.filter(j => OPEN.includes(j.status) && (j.scheduled_date ? j.scheduled_date < t : j.status === "in_progress"));
+  const todays = mine.filter(j => j.scheduled_date === t);
+  const soon = mine.filter(j => OPEN.includes(j.status) && j.scheduled_date > t && j.scheduled_date <= until);
+  const undated = mine.filter(j => OPEN.includes(j.status) && !j.scheduled_date && j.status !== "in_progress");
+  const byTime = (a, b) => (a.scheduled_date || "").localeCompare(b.scheduled_date || "") || (a.start_time || "99").localeCompare(b.start_time || "99");
+
+  let html = `<div class="bar"><div class="title">${esc(nice(t, true))}</div></div>`;
+  if (earlier.length) html += `<h2 class="day">Still open</h2>` + earlier.sort(byTime).map(jobCard).join("");
+  html += `<h2 class="day">Today</h2>` + (todays.length ? todays.sort(byTime).map(jobCard).join("") : '<div class="empty list">No jobs booked for you today.</div>');
+  let lastDay = null;
+  soon.sort(byTime).forEach(j => {
+    if (j.scheduled_date !== lastDay) { html += `<h2 class="day">${esc(nice(j.scheduled_date))}</h2>`; lastDay = j.scheduled_date; }
+    html += jobCard(j);
+  });
+  if (undated.length) html += `<h2 class="day">No date yet</h2>` + undated.map(jobCard).join("");
+  $("view").innerHTML = html;
+  wireJobCards();
+}
+
+const FORM_FOR_TYPE = { "Service": "service", "Install": "commissioning" }; // everything else: worksheet
+const FORM_LABEL = { service: "Service Sheet", worksheet: "Worksheet", commissioning: "Commissioning" };
+
+function formLink(j, form) {
+  const site = byId.sites[j.site_id] || {}, cust = byId.customers[j.customer_id] || {};
+  const p = new URLSearchParams({
+    job: j.id, n: j.job_number, form, tech: me.full_name || me.email,
+    site: site.name || "", address: site.address || "", customer: cust.name || "", order: j.order_no || "",
+    worktype: ["P1 Callout", "P2 Callout", "P3 Callout", "Quoted Job"].includes(j.job_type) ? j.job_type : "",
+  });
+  return "forms.html?" + p.toString();
+}
+
+function jobCard(j) {
+  const site = byId.sites[j.site_id] || {}, cust = byId.customers[j.customer_id];
+  const where = site.address || (site.name ? site.name + " SA" : "");
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(where);
+  const suggested = FORM_FOR_TYPE[j.job_type] || "worksheet";
+  const isDone = !OPEN.includes(j.status);
+  const others = j.assigned_to.filter(id => id !== me.id).map(firstName);
+  let stamp = "";
+  if (j.checked_in_at) stamp = `Checked in ${stampTime(j.checked_in_at)}` + (j.checked_out_at ? `, out ${stampTime(j.checked_out_at)}` : "");
+  return `<div class="job ${j.business} ${isDone ? "isdone" : ""}" data-id="${j.id}">
+    <div class="top"><span class="time">${j.start_time ? niceTime(j.start_time) : "Any time"}</span>
+      ${bizTag(j.business)}<span class="tag">${esc(j.job_type)}</span>${j.follow_up ? '<span class="tag warn">Follow-up</span>' : ""}
+      <span style="flex:1"></span>${pill(j.status)}</div>
+    <div class="site">${esc(site.name || "No site")}</div>
+    <div class="addr">${esc([site.address, cust && cust.name].filter(Boolean).join(" · "))}</div>
+    ${site.access_notes ? `<div class="desc"><b>Access:</b> ${esc(site.access_notes)}</div>` : ""}
+    ${j.description ? `<div class="desc">${esc(j.description)}</div>` : ""}
+    ${j.office_notes ? `<div class="desc"><b>Office:</b> ${esc(j.office_notes)}</div>` : ""}
+    ${others.length ? `<div class="addr" style="margin-top:6px">With ${esc(others.join(", "))}</div>` : ""}
+    ${stamp ? `<div class="stamp">✓ ${stamp}</div>` : ""}
+    <div class="btns">
+      ${where ? `<a class="btn" href="${mapUrl}" target="_blank" rel="noopener">Navigate</a>` : ""}
+      ${site.site_phone ? `<a class="btn" href="tel:${esc(site.site_phone.replace(/\s/g, ""))}">Call site</a>` : ""}
+      ${isDone ? "" : !j.checked_in_at || j.checked_out_at
+        ? `<button class="small go" data-act="in">Check in</button>`
+        : `<button class="small light" data-act="out">Check out</button>`}
+      ${["service", "worksheet", "commissioning"].map(f =>
+        `<a class="btn ${f === suggested ? "main" : ""}" href="${formLink(j, f)}">${FORM_LABEL[f]}</a>`).join("")}
+      <button class="small light" data-act="open">Details</button>
+    </div>
+    ${j.forms.length ? `<div class="info">Forms sent: ${j.forms.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.formType)}</a>`).join(" · ")}</div>` : ""}
+  </div>`;
+}
+
+function wireJobCards() {
+  $("view").querySelectorAll(".job [data-act]").forEach(b => b.onclick = async () => {
+    const id = b.closest(".job").dataset.id;
+    if (b.dataset.act === "open") return editJob(id);
+    b.disabled = true;
+    const { data, error } = await db.rpc(b.dataset.act === "in" ? "job_check_in" : "job_check_out", { p_job: id });
+    if (error) { toast("Didn't work: " + error.message); b.disabled = false; return; }
+    Object.assign(cache.jobs.find(j => j.id === id), data);
+    toast(b.dataset.act === "in" ? "Checked in" : "Checked out");
+    openTab(tab, true);
   });
 }
 
-// ── EDITING ─────────────────────────────────────────────────
+// ── SCHEDULE (week by tech, admins) ─────────────────────────
+function viewSchedule() {
+  const days = [...Array(7)].map((_, i) => ymd(addDays(weekStart, i)));
+  const staff = cache.staff.filter(s => s.active).sort((a, b) => (a.full_name || a.email).localeCompare(b.full_name || b.email));
+  const inWeek = cache.jobs.filter(j => j.scheduled_date >= days[0] && j.scheduled_date <= days[6] && (!filters.business || j.business === filters.business));
+  const sortT = (a, b) => (a.start_time || "99").localeCompare(b.start_time || "99");
+  const chip = j => {
+    const site = byId.sites[j.site_id];
+    return `<div class="chip ${j.business} ${j.status}" data-job="${j.id}" title="${esc(j.description || "")}">
+      <b>${esc(site ? site.name : "No site")}</b><span>${j.start_time ? niceTime(j.start_time) + " · " : ""}${esc(j.job_type)}${j.status === "done" ? " ✓" : ""}${j.follow_up ? " · follow-up" : ""}</span></div>`;
+  };
+  const rows = staff.map(s => ({ id: s.id, name: s.full_name || s.email, jobs: inWeek.filter(j => j.assigned_to.includes(s.id)) }));
+  rows.push({ id: "", name: "Not assigned", jobs: inWeek.filter(j => j.assigned_to.length === 0) });
+  const t = today();
+
+  const unscheduled = cache.jobs.filter(j => OPEN.includes(j.status) && (!j.scheduled_date || !j.assigned_to.length)
+    && !(j.scheduled_date >= days[0] && j.scheduled_date <= days[6]) && (!filters.business || j.business === filters.business));
+
+  $("view").innerHTML = `
+    <div class="bar">
+      <button class="light small" id="prevWeek">‹ Prev</button>
+      <button class="light small" id="thisWeek">This week</button>
+      <button class="light small" id="nextWeek">Next ›</button>
+      <div class="title">Week of ${esc(nice(days[0], true))}</div>
+      <select id="bizFilter"><option value="">Both businesses</option><option value="doors">Auto Doors</option><option value="electrical">Electrical</option></select>
+      <button id="newJobBtn">New job</button>
+    </div>
+    <p class="count">Click an empty square to book a job for that tech and day. Click a job to change it.</p>
+    <div class="sched"><table>
+      <colgroup><col class="whocol">${days.map(() => "<col>").join("")}</colgroup>
+      <tr><th></th>${days.map(d => `<th class="${d === t ? "today" : ""}">${esc(nice(d))}</th>`).join("")}</tr>
+      ${rows.map(r => `<tr><td class="who">${esc(r.name)}</td>${days.map(d =>
+        `<td class="cell add" data-date="${d}" data-tech="${r.id}">${r.jobs.filter(j => j.scheduled_date === d).sort(sortT).map(chip).join("")}</td>`).join("")}</tr>`).join("")}
+    </table></div>
+    <h2 class="day">Not scheduled yet (${unscheduled.length})</h2>
+    <div class="list">${unscheduled.length ? unscheduled.map(jobRow).join("") : '<div class="empty">Every open job has a date and a tech.</div>'}</div>`;
+
+  $("bizFilter").value = filters.business;
+  $("bizFilter").onchange = () => { filters.business = $("bizFilter").value; viewSchedule(); };
+  $("prevWeek").onclick = () => { weekStart = addDays(weekStart, -7); viewSchedule(); };
+  $("nextWeek").onclick = () => { weekStart = addDays(weekStart, 7); viewSchedule(); };
+  $("thisWeek").onclick = () => { weekStart = mondayOf(new Date()); viewSchedule(); };
+  $("newJobBtn").onclick = () => editJob(null);
+  $("view").querySelectorAll("[data-job]").forEach(c => c.onclick = e => { e.stopPropagation(); editJob(c.dataset.job); });
+  $("view").querySelectorAll("td.cell").forEach(td => td.onclick = () => editJob(null, { scheduled_date: td.dataset.date, assigned_to: td.dataset.tech ? [td.dataset.tech] : [] }));
+  wireJobRows();
+}
+
+// ── JOBS LIST ───────────────────────────────────────────────
+function jobRow(j) {
+  const site = byId.sites[j.site_id], cust = byId.customers[j.customer_id];
+  const when = j.scheduled_date ? nice(j.scheduled_date) + (j.start_time ? " " + niceTime(j.start_time) : "") : "No date";
+  const who = j.assigned_to.length ? j.assigned_to.map(firstName).join(", ") : "No tech";
+  return `<div class="row click" data-jobrow="${j.id}"><div class="main">
+      <div class="name">#${j.job_number} ${esc(site ? site.name : "No site")} ${bizTag(j.business)}${j.follow_up ? '<span class="tag warn">Follow-up</span>' : ""}</div>
+      <div class="sub">${esc([j.job_type, when, who, cust && cust.name].filter(Boolean).join(" · "))}</div>
+    </div>${pill(j.status)}</div>`;
+}
+function wireJobRows() {
+  $("view").querySelectorAll("[data-jobrow]").forEach(r => r.onclick = () => editJob(r.dataset.jobrow));
+}
+
+function viewJobs() {
+  $("view").innerHTML = searchBar(`
+    <select id="statusFilter">
+      <option value="open">Open</option><option value="followup">Needs follow-up</option><option value="done">Done, not invoiced</option>
+      <option value="invoiced">Invoiced</option><option value="paid">Paid</option><option value="cancelled">Cancelled</option><option value="all">All jobs</option>
+    </select>
+    <select id="bizFilter"><option value="">Both businesses</option><option value="doors">Auto Doors</option><option value="electrical">Electrical</option></select>
+    ${isAdmin() ? '<button id="newJobBtn">New job</button>' : ""}`, "Search jobs, sites, customers, job #");
+  $("statusFilter").value = filters.jobsStatus;
+  $("bizFilter").value = filters.business;
+  $("statusFilter").onchange = () => { filters.jobsStatus = $("statusFilter").value; render(); };
+  $("bizFilter").onchange = () => { filters.business = $("bizFilter").value; render(); };
+  if ($("newJobBtn")) $("newJobBtn").onclick = () => editJob(null);
+  function render() {
+    const st = filters.jobsStatus;
+    const rows = cache.jobs.filter(j => {
+      if (filters.business && j.business !== filters.business) return false;
+      if (st === "open" && !OPEN.includes(j.status)) return false;
+      if (st === "followup" && !(j.follow_up && j.status !== "cancelled")) return false;
+      if (!["open", "followup", "all"].includes(st) && j.status !== st) return false;
+      const site = byId.sites[j.site_id], cust = byId.customers[j.customer_id];
+      return hit("#" + j.job_number, j.job_number, site && site.name, site && site.address, cust && cust.name, j.description, j.order_no, j.job_type);
+    });
+    const asc = st === "open";
+    rows.sort((a, b) => {
+      const ad = a.scheduled_date || (asc ? "0000" : "9999"), bd = b.scheduled_date || (asc ? "0000" : "9999");
+      return (asc ? ad.localeCompare(bd) : bd.localeCompare(ad)) || (a.start_time || "99").localeCompare(b.start_time || "99") || b.job_number - a.job_number;
+    });
+    $("count").textContent = rows.length + " job" + (rows.length === 1 ? "" : "s");
+    $("list").innerHTML = rows.map(jobRow).join("") || '<div class="empty">No jobs here.</div>';
+    wireJobRows();
+  }
+  wireSearch(render);
+}
+
+// ── JOB DIALOG ──────────────────────────────────────────────
+function editJob(id, preset) {
+  const j = id ? cache.jobs.find(x => x.id === id) : Object.assign({ business: "doors", job_type: "Service", status: "new", duration_mins: 60, assigned_to: [], forms: [] }, preset || {});
+  const f = $("jobForm");
+  const site = byId.sites[j.site_id], cust = byId.customers[j.customer_id];
+  $("jobDlgTitle").textContent = id ? `Job #${j.job_number}` : "New job";
+  const val = { ...j, site_text: site ? site.name : "", customer_text: cust ? cust.name : "", start_time: (j.start_time || "").slice(0, 5) };
+  [...f.elements].forEach(el => {
+    if (!el.name) return;
+    if (el.type === "checkbox") el.checked = !!val[el.name];
+    else el.value = val[el.name] ?? "";
+    el.disabled = !isAdmin();
+  });
+  $("jobTechs").innerHTML = cache.staff.filter(s => s.active || j.assigned_to.includes(s.id)).map(s =>
+    `<label><input type="checkbox" value="${s.id}" ${j.assigned_to.includes(s.id) ? "checked" : ""} ${isAdmin() ? "" : "disabled"}> ${esc(s.full_name || s.email)}</label>`).join("");
+
+  // Picking a site fills in its customer
+  f.elements.site_text.onchange = () => {
+    const s = cache.sites.find(x => x.name.toLowerCase() === f.elements.site_text.value.trim().toLowerCase());
+    if (s && s.customer_id && !f.elements.customer_text.value.trim()) f.elements.customer_text.value = byId.customers[s.customer_id].name;
+  };
+
+  let info = [];
+  if (j.created_at) info.push(`Created ${new Date(j.created_at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}` + (j.created_by && byId.staff[j.created_by] ? " by " + esc(staffName(j.created_by)) : ""));
+  if (j.checked_in_at) info.push(`Checked in ${new Date(j.checked_in_at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}` + (j.checked_in_by ? " by " + esc(staffName(j.checked_in_by)) : "")
+    + (j.checked_out_at ? `, out ${stampTime(j.checked_out_at)}` : ""));
+  if (j.completed_at) info.push(`Done ${new Date(j.completed_at).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}`);
+  if (j.forms.length) info.push("Forms: " + j.forms.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.formType)}</a> (${esc(x.technician || "")}, ${new Date(x.submittedAt).toLocaleDateString("en-AU")})`).join(" · "));
+  if (site && Object.keys(site.drive_folders || {}).length) info.push("Site folders: " + Object.entries(site.drive_folders).map(([k, v]) =>
+    `<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(v)}">${esc(k)}</a>`).join(" · "));
+  $("jobInfo").innerHTML = info.join("<br>");
+
+  f.querySelectorAll("[data-close]").forEach(b => { b.disabled = false; b.onclick = () => $("jobDlg").close(); });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try { await saveJob(id, f); $("jobDlg").close(); } catch (err) { toast("Not saved: " + err.message); }
+    btn.disabled = false;
+  };
+  $("jobDlg").showModal();
+}
+
+async function findOrCreate(table, name) {
+  name = name.trim().replace(/\s+/g, " ");
+  if (!name) return null;
+  const found = cache[table].find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (found) return found.id;
+  const rec = table === "sites" ? { name, businesses: [$("jobForm").elements.business.value] } : { name, businesses: [$("jobForm").elements.business.value] };
+  const { data, error } = await db.from(table).insert(rec).select().single();
+  if (error) throw new Error((table === "sites" ? "couldn't add the site: " : "couldn't add the customer: ") + error.message);
+  cache[table].push(data); byId[table][data.id] = data;
+  toast(table === "sites" ? "New site added: " + name : "New customer added: " + name);
+  return data.id;
+}
+
+async function saveJob(id, f) {
+  const el = f.elements;
+  const siteId = await findOrCreate("sites", el.site_text.value);
+  const custId = await findOrCreate("customers", el.customer_text.value);
+  if (siteId && custId && !byId.sites[siteId].customer_id) {
+    await db.from("sites").update({ customer_id: custId }).eq("id", siteId); // remember who this site belongs to
+    byId.sites[siteId].customer_id = custId;
+  }
+  const rec = {
+    business: el.business.value, job_type: el.job_type.value, site_id: siteId, customer_id: custId,
+    description: el.description.value.trim() || null, scheduled_date: el.scheduled_date.value || null,
+    start_time: el.start_time.value || null, duration_mins: Number(el.duration_mins.value) || 60,
+    assigned_to: [...$("jobTechs").querySelectorAll("input:checked")].map(i => i.value),
+    order_no: el.order_no.value.trim() || null, status: el.status.value, follow_up: el.follow_up.checked,
+    office_notes: el.office_notes.value.trim() || null,
+  };
+  const res = id ? await db.from("jobs").update(rec).eq("id", id).select().single() : await db.from("jobs").insert(rec).select().single();
+  if (res.error) throw res.error;
+  const i = cache.jobs.findIndex(x => x.id === res.data.id);
+  if (i >= 0) cache.jobs[i] = res.data; else cache.jobs.push(res.data);
+  toast(id ? "Job saved" : `Job #${res.data.job_number} created`);
+  openTab(tab, true);
+}
+
+// ── CUSTOMERS, SITES, STAFF ─────────────────────────────────
+function viewCustomers() {
+  $("view").innerHTML = searchBar(isAdmin() ? `<button id="addBtn">Add</button><button id="importBtn" class="light">Import Xero contacts</button><input id="importFile" type="file" accept=".csv" class="hidden">` : "");
+  if (isAdmin()) {
+    $("addBtn").onclick = () => editCustomer(null);
+    $("importBtn").onclick = () => $("importFile").click();
+    $("importFile").onchange = importXero;
+  }
+  wireSearch(() => {
+    const rows = cache.customers.filter(c => hit(c.name, c.email, c.phone, c.mobile, c.contact_person, c.billing_address));
+    $("count").textContent = rows.length + " customers";
+    $("list").innerHTML = rows.map(c => `<div class="row click" data-id="${c.id}"><div class="main"><div class="name">${esc(c.name)} ${tags(c.businesses)}</div><div class="sub">${esc([c.contact_person, c.phone || c.mobile, c.email].filter(Boolean).join(" · ") || "No contact details yet")}</div></div></div>`).join("") || '<div class="empty">Nothing here yet.</div>';
+    $("list").querySelectorAll(".row.click").forEach(r => r.onclick = () => editCustomer(r.dataset.id));
+  });
+}
+
+function viewSites() {
+  $("view").innerHTML = searchBar(isAdmin() ? `<button id="addBtn">Add</button>` : "");
+  if (isAdmin()) $("addBtn").onclick = () => editSite(null);
+  wireSearch(() => {
+    const rows = cache.sites.filter(s => hit(s.name, s.address, byId.customers[s.customer_id] && byId.customers[s.customer_id].name));
+    $("count").textContent = rows.length + " sites";
+    $("list").innerHTML = rows.map(s => `<div class="row click" data-id="${s.id}"><div class="main"><div class="name">${esc(s.name)} ${tags(s.businesses)}</div><div class="sub">${esc([s.address, byId.customers[s.customer_id] && byId.customers[s.customer_id].name].filter(Boolean).join(" · ") || "No address or customer yet")}</div></div></div>`).join("") || '<div class="empty">Nothing here yet.</div>';
+    $("list").querySelectorAll(".row.click").forEach(r => r.onclick = () => editSite(r.dataset.id));
+  });
+}
+
+function viewStaff() {
+  $("view").innerHTML = searchBar("");
+  wireSearch(() => {
+    const rows = cache.staff.filter(s => hit(s.full_name, s.email, s.role));
+    $("count").textContent = rows.length + " staff";
+    $("list").innerHTML = rows.map(s => `<div class="row"><div class="main"><div class="name">${esc(s.full_name || s.email)}</div><div class="sub">${esc(s.email)}${s.active ? "" : " · inactive"}</div></div>
+      <select data-staff="${s.id}" style="width:auto"${s.id === me.id ? " disabled" : ""}><option value="tech"${s.role === "tech" ? " selected" : ""}>Tech</option><option value="admin"${s.role === "admin" ? " selected" : ""}>Admin</option></select></div>`).join("");
+    $("list").querySelectorAll("select[data-staff]").forEach(sel => sel.onchange = async () => {
+      const { error } = await db.from("staff").update({ role: sel.value }).eq("id", sel.dataset.staff);
+      toast(error ? "Could not change role: " + error.message : "Role updated");
+      if (!error) byId.staff[sel.dataset.staff].role = sel.value;
+    });
+  });
+}
+
 function fillForm(form, rec) {
   [...form.elements].forEach(el => {
     if (!el.name) return;
     if (el.name.startsWith("b_")) el.checked = (rec.businesses || []).includes(el.name.slice(2));
     else el.value = rec[el.name] ?? "";
-    el.disabled = me.role !== "admin";
+    el.disabled = !isAdmin();
   });
   form.querySelectorAll("[data-close]").forEach(b => { b.disabled = false; b.onclick = () => form.closest("dialog").close(); });
 }
@@ -345,12 +752,12 @@ function editSite(id) {
   sel.innerHTML = '<option value="">— Not linked yet —</option>' + cache.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
   fillForm($("siteForm"), rec);
   const folders = Object.entries(rec.drive_folders || {});
-  $("siteFolders").innerHTML = folders.length ? "Drive folders: " + folders.map(([k, v]) => `<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(v)}">${esc(k)}</a>`).join(" · ") : "";
+  const recent = id ? cache.jobs.filter(j => j.site_id === id).sort((a, b) => b.job_number - a.job_number).slice(0, 5) : [];
+  $("siteFolders").innerHTML = (folders.length ? "Drive folders: " + folders.map(([k, v]) => `<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(v)}">${esc(k)}</a>`).join(" · ") : "")
+    + (recent.length ? "<br>Recent jobs: " + recent.map(j => `#${j.job_number} ${esc(j.job_type)} (${esc(nice(j.scheduled_date))}, ${STATUS[j.status]})`).join(" · ") : "");
   $("siteForm").onsubmit = e => { e.preventDefault(); save("sites", id, readForm($("siteForm")), $("siteDlg")); };
   $("siteDlg").showModal();
 }
-
-$("addBtn").onclick = () => tab === "customers" ? editCustomer(null) : editSite(null);
 
 // ── XERO CONTACTS IMPORT ────────────────────────────────────
 // In Xero: Contacts > All contacts > Export (CSV). Then choose that file here.
@@ -377,8 +784,7 @@ function parseCSV(text) {
   return rows;
 }
 
-$("importBtn").onclick = () => $("importFile").click();
-$("importFile").onchange = async () => {
+async function importXero() {
   const file = $("importFile").files[0];
   $("importFile").value = "";
   if (!file) return;
@@ -415,10 +821,9 @@ $("importFile").onchange = async () => {
     const { error } = await db.from("customers").upsert(records.slice(i, i + 500), { onConflict: "name" });
     if (error) failed = error;
   }
-  $("importBtn").disabled = false; $("importBtn").textContent = "Import Xero contacts";
   toast(failed ? "Import stopped: " + failed.message : records.length + " contacts imported");
   loadAll();
-};
+}
 
 startApp();
 </script>
