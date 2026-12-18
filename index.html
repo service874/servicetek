@@ -704,7 +704,15 @@ function viewStaff() {
     const rows = cache.staff.filter(s => hit(s.full_name, s.email, s.role));
     $("count").textContent = rows.length + " staff";
     $("list").innerHTML = rows.map(s => `<div class="row"><div class="main"><div class="name">${esc(s.full_name || s.email)}</div><div class="sub">${esc(s.email)}${s.active ? "" : " · inactive"}</div></div>
-      <select data-staff="${s.id}" style="width:auto"${s.id === me.id ? " disabled" : ""}><option value="tech"${s.role === "tech" ? " selected" : ""}>Tech</option><option value="admin"${s.role === "admin" ? " selected" : ""}>Admin</option></select></div>`).join("");
+      <button type="button" class="light small" data-rename="${s.id}" style="width:auto;margin-right:6px">Edit name</button><select data-staff="${s.id}" style="width:auto"${s.id === me.id ? " disabled" : ""}><option value="tech"${s.role === "tech" ? " selected" : ""}>Tech</option><option value="admin"${s.role === "admin" ? " selected" : ""}>Admin</option></select></div>`).join("");
+    $("list").querySelectorAll("button[data-rename]").forEach(b => b.onclick = async () => {
+      const s = byId.staff[b.dataset.rename];
+      const name = (prompt("Full name, spelled the same as on the forms (e.g. Jacob Spark):", s.full_name || "") || "").trim();
+      if (!name || name === s.full_name) return;
+      const { error } = await db.from("staff").update({ full_name: name }).eq("id", s.id);
+      toast(error ? "Could not change name: " + error.message : "Name updated");
+      if (!error) { s.full_name = name; viewStaff(); }
+    });
     $("list").querySelectorAll("select[data-staff]").forEach(sel => sel.onchange = async () => {
       const { error } = await db.from("staff").update({ role: sel.value }).eq("id", sel.dataset.staff);
       toast(error ? "Could not change role: " + error.message : "Role updated");
